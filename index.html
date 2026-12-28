@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>קריאה בקטנה: ספרים קצרים לראשית קריאה</title>
+<meta name="description" content="ספרים קצרים ומנוקדים לכיתות א–ב, שמסבירים איך העולם עובד. משפט אחד ואיור אחד בכל עמוד.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600&family=Secular+One&display=swap">
+<style>
+/* VOICE: warm picture books for a young reader
+   IDEA: a bookshelf of little books you swipe like phone stories
+   PICTURE: each book's cover art on the shelf, one big illustration per page
+   COLOUR and TYPE: one bright colour field per page, Secular One with vowel marks, dark ink
+   LAYOUT: portrait; shelf of covers, then pages with picture on top and right-aligned words below */
+:root{color-scheme:light;--ink:#2B1B4A}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#FFF6E0}
+body{font-family:'Secular One',Arial,sans-serif;color:var(--ink);direction:rtl;text-align:right;overflow:hidden}
+[hidden]{display:none!important}
+.lib{height:100dvh;overflow-y:auto;padding:max(28px,env(safe-area-inset-top)) 6vw calc(32px + env(safe-area-inset-bottom));background:#FFF6E0}
+.lib h1{margin:0 0 14px;font-size:clamp(28px,7.5vw,40px);font-weight:400;line-height:1.3;color:#7A1F5C;text-align:right}
+.hero{display:flex;align-items:center;gap:16px;text-decoration:none;color:var(--ink);background:var(--bg);border-radius:28px;padding:14px 16px;
+  margin-bottom:22px;box-shadow:0 6px 0 rgba(43,27,74,.12);max-width:700px}
+.hero:focus-visible{outline:5px solid #FFB703;outline-offset:4px}
+.hero-cover{flex:0 0 38%;aspect-ratio:1}
+.hero-cover svg{width:100%;height:100%;display:block}
+.hero-t b{display:inline-block;font-weight:400;font-size:clamp(20px,5.5vw,26px);background:#FF006E;color:#FFFFFF;border-radius:999px;padding:4px 16px}
+.hero-t h2{margin:8px 0 0;font-size:clamp(24px,6.5vw,34px);font-weight:400;line-height:1.35}
+.hero-t p{margin:2px 0 0;font-size:20px;opacity:.75}
+.row{margin-bottom:18px}
+.row-t{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:clamp(24px,6.5vw,32px);font-weight:400;line-height:1.3}
+.lv{display:flex;gap:4px}
+.lv i{width:12px;height:12px;border-radius:50%;background:#7A1F5C}
+.done-star svg{width:34px;height:34px;display:block;fill:#E5B32E}
+.strip{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;direction:rtl;
+  margin:0 -6vw;padding:4px 6vw 12px;scroll-padding:0 6vw}
+.strip::-webkit-scrollbar{display:none}
+.card{position:relative;flex:0 0 40%;max-width:220px;scroll-snap-align:start;display:block;text-decoration:none;color:var(--ink);background:var(--bg);
+  border-radius:22px;padding:10px 10px 12px;box-shadow:0 5px 0 rgba(43,27,74,.12)}
+.card:focus-visible{outline:5px solid #FFB703;outline-offset:3px}
+.card .cover{width:100%;aspect-ratio:1}
+.card .cover svg{width:100%;height:100%;display:block}
+.card h2{margin:6px 0 0;font-size:clamp(17px,4.6vw,22px);font-weight:400;line-height:1.35;text-align:right}
+.card p{margin:0;font-size:16px;font-weight:400;opacity:.75}
+.read{position:absolute;top:6px;left:6px;display:flex;align-items:center;gap:4px;padding:4px 10px 4px 8px;background:#FFFFFF;border-radius:999px;font-size:16px;color:#2B1B4A;box-shadow:0 3px 0 rgba(43,27,74,.15)}
+.read[hidden]{display:none}
+.read svg{width:24px;height:24px;fill:#E5B32E}
+.book{height:100dvh;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;direction:rtl}
+.book::-webkit-scrollbar{display:none}
+.page{position:relative;flex:0 0 100%;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;background:var(--bg);
+  display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:clamp(16px,4dvh,40px);
+  padding:max(64px,env(safe-area-inset-top)) 7vw calc(96px + env(safe-area-inset-bottom));max-width:100vw}
+.num,.home{position:absolute;top:max(14px,env(safe-area-inset-top));width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+  background:#FFFFFF;color:var(--ink);font:400 22px 'Secular One',Arial,sans-serif;box-shadow:0 3px 0 rgba(43,27,74,.15)}
+.num{left:6vw}
+.home{right:6vw}
+.home svg{width:24px;height:24px}
+.home:focus-visible{outline:4px solid #FFB703;outline-offset:3px}
+.art{width:min(86vw,50dvh,560px);aspect-ratio:1;align-self:center}
+.art svg{width:100%;height:100%;display:block}
+.words{direction:rtl;text-align:right;max-width:560px;width:100%;align-self:center}
+.words h2{margin:0 0 .2em;font-size:clamp(44px,12vw,72px);font-weight:400;line-height:1.35}
+.words p{margin:0;font-size:clamp(34px,9vw,54px);font-weight:400;line-height:1.6;text-wrap:balance}
+.done .words{text-align:center}
+.yay{font:400 clamp(34px,9.5vw,52px)/1.3 'Secular One',Arial,sans-serif;color:#FF006E;margin:0}
+.nav{position:fixed;inset:auto 0 0 0;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 6vw calc(16px + env(safe-area-inset-bottom));direction:rtl;pointer-events:none}
+.nav button{pointer-events:auto;font:400 22px 'Secular One',Arial,sans-serif;color:#FFFFFF;background:#2B1B4A;border:0;border-radius:999px;
+  min-width:44px;min-height:52px;padding:0 22px;box-shadow:0 4px 0 rgba(0,0,0,.18);cursor:pointer}
+.nav button:disabled{opacity:.3}
+.nav button:focus-visible{outline:4px solid #FFB703;outline-offset:3px}
+.nav button.to-lib{background:#FF006E}
+.prog{flex:1;height:14px;margin:0 14px;background:rgba(43,27,74,.18);border-radius:999px;position:relative}
+.prog b{position:absolute;top:0;bottom:0;right:0;width:var(--p,0%);background:#FFB703;border-radius:999px;transition:width .3s}
+.prog i{position:absolute;top:50%;right:var(--p,0%);width:30px;height:30px;margin:-15px -15px 0 0;background:#FFB703;transition:right .3s;
+  clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.prog i.pop{animation:starpop .45s ease-out}
+@keyframes starpop{0%{transform:scale(1)}50%{transform:scale(1.6)}100%{transform:scale(1)}}
+.words p{word-spacing:.12em}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.confetti i{position:absolute;top:-30px;width:14px;height:22px;border-radius:4px;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(110dvh) rotate(540deg)}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.15)}100%{transform:scale(1)}}
+.done.cheer .art{animation:pop .6s ease-out}
+@media (prefers-reduced-motion:no-preference){.book{scroll-behavior:smooth}}
+.art.photo{aspect-ratio:4/5;width:min(80vw,46dvh,480px);border-radius:22px;overflow:hidden;background:#1d2030}.art.photo img,.cover.photo img{width:100%;height:100%;object-fit:contain;display:block}.cover.photo{overflow:hidden;background:#1d2030;border-radius:50%;padding:6%}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.top h1{margin:0}
+.acct{flex:none;width:48px;height:48px;border:0;border-radius:50%;background:#FFFFFF;color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 0 rgba(43,27,74,.15)}
+.acct svg{width:26px;height:26px}
+.card.more{background:#EFE3F5;border:0;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+.card.more svg{width:44px;height:44px;fill:#7A1F5C}
+.card.more span{font-size:clamp(19px,5.2vw,24px);line-height:1.35;color:#7A1F5C}
+.home-page{height:100dvh;overflow-y:auto;padding:max(28px,env(safe-area-inset-top)) 6vw 40px;background:#FFF6E0}
+.home-in{max-width:620px;margin:0 auto;display:grid;gap:22px}
+.brand{font-size:24px;color:#2B1B4A;margin-bottom:-14px}
+.home-in h1{margin:0;font-size:clamp(34px,9.5vw,54px);font-weight:400;line-height:1.25;color:#7A1F5C;text-wrap:balance}
+.home-in>p,.sheet p{margin:0;font:400 19px/1.55 Assistant,Arial,sans-serif}
+.covers{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.covers div.c{background:var(--bg);border-radius:20px;padding:8px}
+.covers .cover{aspect-ratio:1}.covers .cover svg{width:100%;height:100%;display:block}
+.form{display:grid;gap:12px}
+.form label{font-size:20px}
+.form input{width:100%;min-height:56px;padding:0 16px;border:2px solid #7A1F5C;border-radius:16px;background:#FFFFFF;color:var(--ink);font:400 20px Assistant,Arial,sans-serif;text-align:left;direction:ltr}
+.form input:focus-visible,.btn:focus-visible,.link:focus-visible,.acct:focus-visible{outline:4px solid #FFB703;outline-offset:2px}
+.btn{min-height:58px;padding:8px 26px;border:0;border-radius:999px;background:#C4005A;color:#FFFFFF;font:400 22px 'Secular One',Arial,sans-serif;cursor:pointer;box-shadow:0 5px 0 #8A003F}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #8A003F}
+.btn:disabled{opacity:.55;cursor:default}
+.link{background:none;border:0;padding:12px 4px;color:#7A1F5C;font:600 17px Assistant,Arial,sans-serif;text-decoration:underline;cursor:pointer;text-align:right}
+.err{color:#A3001B!important;font-weight:600!important}
+.small{font-size:16px!important}
+.hero-cover .cover{width:100%;aspect-ratio:1}
+.legal a{color:#7A1F5C;padding:10px 0}
+.legal{display:flex;flex-wrap:wrap;gap:4px 18px}
+dialog.sheet{width:min(94vw,520px);max-height:92dvh;overflow-y:auto;border:0;border-radius:28px;padding:22px 22px 26px;color:var(--ink);background:#FFFFFF;direction:rtl;text-align:right}
+dialog.sheet::backdrop{background:rgba(43,27,74,.55)}
+.sheet-in{display:grid;gap:16px}
+.sheet h2{margin:0;font-size:28px;font-weight:400;line-height:1.3;color:#7A1F5C}
+.x{justify-self:start;width:48px;height:48px;border:0;border-radius:50%;background:#F3ECF7;color:var(--ink);font-size:26px;line-height:1;cursor:pointer}
+.price{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.price b{font-size:46px;font-weight:400;line-height:1.1}
+.price s{font-size:22px;opacity:.7}
+.gate{height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:8vw;text-align:center;background:#FFF6E0}
+.gate h1{margin:0;font-size:clamp(34px,9vw,52px);font-weight:400;color:#7A1F5C;line-height:1.3}
+.gate p{margin:0;font-size:22px;line-height:1.5;max-width:28em}
+.spin{width:56px;height:56px;border-radius:50%;border:8px solid #FFD6E0;border-top-color:#FF006E;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+</style>
+</head>
+<body>
+<div class="gate" id="gate"><div class="spin" aria-hidden="true"></div><h1>הַסִפְרִיָה נִפְתַּחַת…</h1></div>
+<div class="home-page" id="welcome" hidden></div>
+<div class="lib" id="library" hidden></div>
+<div id="reader"></div>
+<nav class="nav" id="nav" hidden>
+<button id="prev" type="button" aria-label="הָעַמוּד הַקוֹדֵם">הַקוֹדֵם</button>
+<div class="prog" id="dots" aria-hidden="true"><b></b><i></i></div>
+<button id="next" type="button" aria-label="הָעַמוּד הַבָּא">הַבָּא</button>
+</nav>
+<div class="confetti" id="confetti"></div>
+<dialog class="sheet" id="sheet"></dialog>
+<template id="star"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.6l-6.3 3.6 1.5-7.1L1.8 9.2 9 8.4z"/></svg></template>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
