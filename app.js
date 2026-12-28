@@ -1,6 +1,6 @@
 'use strict';
 (()=>{
-const {url:URL_,key:KEY}=window.CONFIG, APP_VERSION='2026-12-28.4';
+const {url:URL_,key:KEY}=window.CONFIG, APP_VERSION='2026-12-28.5';
 const $=id=>document.getElementById(id);
 const gate=$('gate'),welcome=$('welcome'),lib=$('library'),reader=$('reader'),nav=$('nav'),dots=$('dots'),
   prev=$('prev'),next=$('next'),conf=$('confetti'),sheet=$('sheet');
@@ -132,7 +132,7 @@ const showShelf=()=>{
   const cont=shelf.books.find(started),pick=cont||shelf.books.find(b=>!isRead(b.id));
   const acct=el('button',{className:'acct',type:'button',innerHTML:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.5" fill="currentColor"/><path d="M3.5 21a8.5 7 0 0 1 17 0z" fill="currentColor"/></svg>',onclick:showAccount});
   acct.setAttribute('aria-label','החשבון של ההורה');
-  lib.replaceChildren(el('div',{className:'top'},el('h1',{textContent:'קְרִיאָה בִּקְטַנָה'}),acct));
+  lib.replaceChildren(el('div',{className:'top'},el('h1',{textContent:'קְרִיאָה בַּקְטַנָה'}),acct));
   if(pick){const h=el('a',{className:'hero',href:'#'+pick.id});h.style.setProperty('--bg',pick.bg);
     h.append(el('div',{className:'hero-cover',innerHTML:pick.cover}),el('div',{className:'hero-t'},el('b',{textContent:cont?'מַמְשִׁיכִים?':'סֵפֶר חָדָשׁ'}),el('h2',{textContent:pick.title}),el('p',{textContent:pick.pages+' עַמוּדִים'})));
     lib.append(h);}
