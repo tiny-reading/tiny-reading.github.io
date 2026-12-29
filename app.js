@@ -1,6 +1,6 @@
 'use strict';
 (()=>{
-const {url:URL_,key:KEY}=window.CONFIG, APP_VERSION='2026-12-29.3';
+const {url:URL_,key:KEY}=window.CONFIG, APP_VERSION='2026-12-29.4';
 const $=id=>document.getElementById(id);
 const gate=$('gate'),welcome=$('welcome'),lib=$('library'),reader=$('reader'),nav=$('nav'),dots=$('dots'),
   prev=$('prev'),next=$('next'),conf=$('confetti'),sheet=$('sheet');
@@ -195,19 +195,20 @@ const showAccount=()=>{
 /* ---- word by word: arrows beside the sentence colour one word at a time ---- */
 let toFirstWord=()=>{};
 // centres each sentence between its arrows; the lines stay aligned to the right
-const centreWords=()=>{for(const box of reader.querySelectorAll('.steps')){const [back,p,fwd]=box.children;p.style.transform='';
-  const r=[...p.children].map(w=>w.getBoundingClientRect()),right=back.getBoundingClientRect().left-Math.max(...r.map(x=>x.right)),left=Math.min(...r.map(x=>x.left))-fwd.getBoundingClientRect().right;
-  if(left>right)p.style.transform=`translateX(${(right-left)/2}px)`;}};
+const centreWords=()=>{for(const box of reader.querySelectorAll('.steps')){const [back,txt,fwd]=box.children;txt.style.transform='';
+  const r=[...txt.querySelectorAll('.w')].map(w=>w.getBoundingClientRect()),right=back.getBoundingClientRect().left-Math.max(...r.map(x=>x.right)),left=Math.min(...r.map(x=>x.left))-fwd.getBoundingClientRect().right;
+  if(left>right)txt.style.transform=`translateX(${(right-left)/2}px)`;}};
 const arrow=(label,d)=>{const b=el('button',{type:'button',className:'step',
   innerHTML:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`});b.setAttribute('aria-label',label);return b;};
 const wordByWord=pages=>{
   const first=pages.map(pg=>{
-    const box=pg.querySelector('.words'),p=box&&box.querySelector('p,h2');
-    if(!p||pg.classList.contains('done'))return ()=>{};
-    const ws=p.textContent.trim().split(/\s+/).map(t=>el('span',{className:'w',textContent:t}));
-    p.replaceChildren(...ws.flatMap((w,i)=>i?[' ',w]:[w]));
+    const box=pg.querySelector('.words');
+    if(!box||pg.classList.contains('done'))return ()=>{};
+    const txt=el('div',{className:'txt'},...box.children),ws=[]; // a page can hold a title and more than one sentence
+    for(const line of txt.children){const own=line.textContent.trim().split(/\s+/).map(t=>el('span',{className:'w',textContent:t}));
+      line.replaceChildren(...own.flatMap((w,i)=>i?[' ',w]:[w]));ws.push(...own);}
     const back=arrow('הַמִלָה הַקוֹדֶמֶת','M4 12h15M13 5l7 7-7 7'),fwd=arrow('הַמִלָה הַבָּאָה','M20 12H5M11 5l-7 7 7 7');
-    box.classList.add('steps');box.prepend(back);box.append(fwd); // right to left: back sits on the right, forward on the left
+    box.classList.add('steps');box.append(back,txt,fwd); // right to left: back sits on the right, forward on the left
     let at=0;
     const mark=i=>{at=i;ws.forEach((w,k)=>w.classList.toggle('on',k===i));back.disabled=at<=0;fwd.disabled=at>=ws.length-1;};
     back.onclick=()=>mark(at-1);fwd.onclick=()=>mark(at+1);ws.forEach((w,i)=>{w.onclick=()=>mark(i);});

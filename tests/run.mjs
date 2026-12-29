@@ -132,7 +132,12 @@ try{
   assert.deepEqual(call('anon',null,'register_invite',{p_code:'invite1',p_email:'levi@example.com'}),{error:'blocked'});
   psql("update private.users set active=false where code='invite1'");let f3=await open('/?k=invite1');await f3.waitForSelector('#gate h1');assert.equal(call('anon',null,'get_shelf',{p_code:'invite1'}).user,null);
   await f1.goto('http://localhost:8099/?k=invite1');await f1.waitForSelector('#gate h1');ok('guessing is limited, and cancelling a family closes all its phones');
-  for(const b of await p4.evaluate(()=>[...document.querySelectorAll('a.card')].map(c=>c.hash))){await p4.goto('http://localhost:8099/'+b);await p4.waitForSelector('.page');}ok('all 25 books open');
+  for(const b of await p4.evaluate(()=>[...document.querySelectorAll('a.card')].map(c=>c.hash))){await p4.goto('http://localhost:8099/'+b);await p4.waitForSelector('.page');
+    // every page keeps all its words, with one block of text between two arrows, inside the screen
+    const bad=await p4.evaluate(()=>[...document.querySelectorAll('.page:not(.done)')].filter(g=>{const s=g.querySelector('.steps'),k=s?[...s.children]:[],R=x=>x.getBoundingClientRect();
+      if(k.length!==3||k[1].className!=='txt'||g.scrollHeight>g.clientHeight+1)return true;const t=R(k[1]);
+      return s.querySelectorAll('.w').length!==k[1].innerText.trim().split(/\s+/).length||[...s.querySelectorAll('.w')].some(w=>R(w).right>R(k[0]).left||R(w).left<R(k[2]).right-1)||R(g.querySelector('.art')).height<120;}).length);
+    assert.equal(bad,0,b+' layout');}ok('all 25 books open, with every sentence between its arrows');
   // direct access
   for(const [r,q] of [['anon','select * from private.users'],['authenticated','select * from private.orders'],['authenticated',"select public.complete_order(gen_random_uuid(),'x',1,'ILS')"],['anon',"select public.create_order(gen_random_uuid())"]])
     assert.throws(()=>psql(`set role ${r}; ${q}`),/permission denied/);ok('tables and payment functions are closed to the public');
