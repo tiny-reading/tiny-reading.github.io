@@ -1,6 +1,6 @@
 'use strict';
 (()=>{
-const {url:URL_,key:KEY}=window.CONFIG, APP_VERSION='2026-12-28.5';
+const {url:URL_,key:KEY}=window.CONFIG, APP_VERSION='2026-12-29.1';
 const $=id=>document.getElementById(id);
 const gate=$('gate'),welcome=$('welcome'),lib=$('library'),reader=$('reader'),nav=$('nav'),dots=$('dots'),
   prev=$('prev'),next=$('next'),conf=$('confetti'),sheet=$('sheet');
@@ -105,8 +105,7 @@ const showInvite=(link,first)=>{
   const form=el('form',{className:'form',noValidate:true},
     ...(first?[el('label',{htmlFor:'fam',textContent:'שם ההורה או המשפחה'}),name]:[]),
     el('label',{htmlFor:'mail',textContent:first?'כתובת המייל של ההורה':'כתובת המייל שבה נרשמתם'}),mail,go,err,
-    el('p',{className:'small',textContent:first?'אין צורך בסיסמה. בטלפון נוסף פותחים את אותו קישור ומקלידים את אותה כתובת מייל.':'ככה אנחנו יודעים שזו אותה משפחה.'}),
-    ...(first?[el('p',{className:'small',textContent:'הספרייה שומרת אילו ספרים ועמודים נקראו ומתי. אנחנו רואים את זה לפי משפחה, כדי לשפר את הספרים.'})]:[]));
+    el('p',{className:'small',textContent:first?'אין צורך בסיסמה. בטלפון נוסף פותחים את אותו קישור ומקלידים את אותה כתובת מייל.':'ככה אנחנו יודעים שזו אותה משפחה.'}));
   form.onsubmit=async e=>{e.preventDefault();err.hidden=true;
     if(first&&!name.value.trim()){fail('name');name.focus();return;}
     if(!mail.value.trim()||!mail.checkValidity()){fail('email');mail.focus();return;}
