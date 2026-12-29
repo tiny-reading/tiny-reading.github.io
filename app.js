@@ -1,6 +1,6 @@
 'use strict';
 (()=>{
-const {url:URL_,key:KEY}=window.CONFIG, APP_VERSION='2026-12-29.1';
+const {url:URL_,key:KEY}=window.CONFIG, APP_VERSION='2026-12-29.2';
 const $=id=>document.getElementById(id);
 const gate=$('gate'),welcome=$('welcome'),lib=$('library'),reader=$('reader'),nav=$('nav'),dots=$('dots'),
   prev=$('prev'),next=$('next'),conf=$('confetti'),sheet=$('sheet');
@@ -103,7 +103,7 @@ const showInvite=(link,first)=>{
   const err=el('p',{className:'err',hidden:true}),go=el('button',{className:'btn',textContent:'כניסה לספרייה'});err.setAttribute('role','alert');
   const fail=k=>{err.textContent=INVITE_ERR[k]||'לא הצלחנו לפתוח את הספרייה. בדקו שיש אינטרנט ונסו שוב.';err.hidden=false;};
   const form=el('form',{className:'form',noValidate:true},
-    ...(first?[el('label',{htmlFor:'fam',textContent:'שם ההורה או המשפחה'}),name]:[]),
+    ...(first?[el('label',{htmlFor:'fam',textContent:'שם ההורה'}),name]:[]),
     el('label',{htmlFor:'mail',textContent:first?'כתובת המייל של ההורה':'כתובת המייל שבה נרשמתם'}),mail,go,err,
     el('p',{className:'small',textContent:first?'אין צורך בסיסמה. בטלפון נוסף פותחים את אותו קישור ומקלידים את אותה כתובת מייל.':'ככה אנחנו יודעים שזו אותה משפחה.'}));
   form.onsubmit=async e=>{e.preventDefault();err.hidden=true;
