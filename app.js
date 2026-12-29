@@ -1,6 +1,6 @@
 'use strict';
 (()=>{
-const {url:URL_,key:KEY}=window.CONFIG, APP_VERSION='2026-12-29.2';
+const {url:URL_,key:KEY}=window.CONFIG, APP_VERSION='2026-12-29.3';
 const $=id=>document.getElementById(id);
 const gate=$('gate'),welcome=$('welcome'),lib=$('library'),reader=$('reader'),nav=$('nav'),dots=$('dots'),
   prev=$('prev'),next=$('next'),conf=$('confetti'),sheet=$('sheet');
@@ -192,6 +192,30 @@ const showAccount=()=>{
   openSheet('החשבון שלי',...kids,legal());
 };
 
+/* ---- word by word: arrows beside the sentence colour one word at a time ---- */
+let toFirstWord=()=>{};
+// centres each sentence between its arrows; the lines stay aligned to the right
+const centreWords=()=>{for(const box of reader.querySelectorAll('.steps')){const [back,p,fwd]=box.children;p.style.transform='';
+  const r=[...p.children].map(w=>w.getBoundingClientRect()),right=back.getBoundingClientRect().left-Math.max(...r.map(x=>x.right)),left=Math.min(...r.map(x=>x.left))-fwd.getBoundingClientRect().right;
+  if(left>right)p.style.transform=`translateX(${(right-left)/2}px)`;}};
+const arrow=(label,d)=>{const b=el('button',{type:'button',className:'step',
+  innerHTML:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`});b.setAttribute('aria-label',label);return b;};
+const wordByWord=pages=>{
+  const first=pages.map(pg=>{
+    const box=pg.querySelector('.words'),p=box&&box.querySelector('p,h2');
+    if(!p||pg.classList.contains('done'))return ()=>{};
+    const ws=p.textContent.trim().split(/\s+/).map(t=>el('span',{className:'w',textContent:t}));
+    p.replaceChildren(...ws.flatMap((w,i)=>i?[' ',w]:[w]));
+    const back=arrow('הַמִלָה הַקוֹדֶמֶת','M4 12h15M13 5l7 7-7 7'),fwd=arrow('הַמִלָה הַבָּאָה','M20 12H5M11 5l-7 7 7 7');
+    box.classList.add('steps');box.prepend(back);box.append(fwd); // right to left: back sits on the right, forward on the left
+    let at=0;
+    const mark=i=>{at=i;ws.forEach((w,k)=>w.classList.toggle('on',k===i));back.disabled=at<=0;fwd.disabled=at>=ws.length-1;};
+    back.onclick=()=>mark(at-1);fwd.onclick=()=>mark(at+1);ws.forEach((w,i)=>{w.onclick=()=>mark(i);});
+    mark(0);return ()=>mark(0);});
+  toFirstWord=i=>first[i]();centreWords();
+};
+document.fonts.ready.then(centreWords);document.fonts.addEventListener('loadingdone',centreWords);window.addEventListener('resize',centreWords);
+
 /* ---- reader ---- */
 let book=null,pages=[],cur=0,lastView='',io=null;
 let goal=null; // page a button is scrolling to; pages passed on the way are not page views
@@ -206,7 +230,7 @@ const load=async id=>{
 const show=i=>{
   const grew=i>cur;cur=i;
   if(i>0&&i<pages.length-1)store.set('at-'+book.id,i);store.set('last-book',book.id);
-  const v=book.id+':'+i;if(v!==lastView){lastView=v;log('page_view',book.id,i+1);}
+  const v=book.id+':'+i;if(v!==lastView){lastView=v;toFirstWord(i);log('page_view',book.id,i+1);}
   dots.style.setProperty('--p',(pages.length>1?i/(pages.length-1)*100:100)+'%');
   const st=dots.querySelector('i');if(grew&&!calm){st.classList.remove('pop');void st.offsetWidth;st.classList.add('pop');}
   prev.disabled=i===0;const last=i===pages.length-1;
@@ -232,7 +256,7 @@ const route=async()=>{
   if(!html){location.hash='';return;}
   const m=el('main',{className:'book',innerHTML:html});goal=null;
   for(const t of ['touchstart','pointerdown','wheel'])m.addEventListener(t,()=>{goal=null;},{passive:true});reader.append(m);lib.hidden=true;nav.hidden=false;
-  book=b;pages=[...m.querySelectorAll('.page')];lastView='';log('book_open',id,1);
+  book=b;pages=[...m.querySelectorAll('.page')];wordByWord(pages);lastView='';log('book_open',id,1);
   const at=isRead(id)?0:Math.min(+store.get('at-'+id)||0,pages.length-1);
   m.style.scrollBehavior='auto';pages[at].scrollIntoView({inline:'start',block:'nearest'});m.style.scrollBehavior='';cur=at;show(at);
   io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&e.intersectionRatio>.6&&pages.includes(e.target)){const i=pages.indexOf(e.target);if(goal!==null&&i!==goal)continue;goal=null;if(i!==cur)show(i);}},{root:m,threshold:[.6]});

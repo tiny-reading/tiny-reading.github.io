@@ -136,6 +136,19 @@ dialog.sheet::backdrop{background:rgba(43,27,74,.55)}
 .spin{width:56px;height:56px;border-radius:50%;border:8px solid #FFD6E0;border-top-color:#FF006E;animation:sp 1s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spin{animation:none}}
+/* word by word: the arrows beside the sentence colour the next word or go back to the one before */
+:root{--word:#0057D9}
+.page>.art{min-height:0}
+.page>.words{flex:none}
+.words.steps{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;align-items:center;gap:0;width:calc(100% + 14vw - 6px);max-width:700px;margin-inline:calc(3px - 7vw)}
+.words .w{cursor:pointer}
+.words .w.on{color:var(--word)}
+.step{position:relative;z-index:1;width:40px;height:72px;padding:0;border:0;border-radius:22px;display:grid;place-items:center;background:#FFFFFF;color:var(--word);
+  box-shadow:0 3px 0 rgba(43,27,74,.15);cursor:pointer;touch-action:manipulation}
+.step svg{width:26px;height:26px}
+.step:disabled{opacity:.35;cursor:default}
+.step:focus-visible{outline:4px solid #FFB703;outline-offset:2px}
+.steps p,.steps h2{padding-inline:clamp(18px,3.5vw,30px) 4px} /* more air on the right, where every line starts */
 </style>
 </head>
 <body>
