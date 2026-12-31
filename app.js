@@ -1,6 +1,6 @@
 'use strict';
 (()=>{
-const {url:URL_,key:KEY}=window.CONFIG, APP_VERSION='2026-12-29.4';
+const {url:URL_,key:KEY}=window.CONFIG, APP_VERSION='2026-12-31.1';
 const $=id=>document.getElementById(id);
 const gate=$('gate'),welcome=$('welcome'),lib=$('library'),reader=$('reader'),nav=$('nav'),dots=$('dots'),
   prev=$('prev'),next=$('next'),conf=$('confetti'),sheet=$('sheet');
@@ -39,9 +39,9 @@ let device=store.get('device-id');if(!device){device=uuid();store.set('device-id
 let shelf=null,version=null;
 const session=()=>{const now=Date.now();let s=store.get('session-id');
   if(!s||now-(+store.get('session-last')||0)>30*60000){s=uuid();store.set('session-id',s);}store.set('session-last',String(now));return s;};
-const log=async(name,book,page)=>{if(!shelf||!shelf.user)return;
+const log=async(name,book,page,extra)=>{if(!shelf||!shelf.user)return;
   const e={event_uuid:uuid(),event_name:name,book_id:book||null,page:page||null,session_id:session(),device_id:device,
-    client_at:new Date().toISOString(),app_version:APP_VERSION,content_version:version};
+    client_at:new Date().toISOString(),app_version:APP_VERSION,content_version:version,...extra};
   try{await post('/rest/v1/rpc/log_reading',{p_event:e,p_code:code()},auth&&auth.until>Date.now()?auth.access:await token(),true);}catch(x){}};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')log('library_hide',book&&book.id,book&&cur+1);});
 
@@ -201,7 +201,7 @@ const centreWords=()=>{for(const box of reader.querySelectorAll('.steps')){const
 const arrow=(label,d)=>{const b=el('button',{type:'button',className:'step',
   innerHTML:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`});b.setAttribute('aria-label',label);return b;};
 const wordByWord=pages=>{
-  const first=pages.map(pg=>{
+  const first=pages.map((pg,n)=>{
     const box=pg.querySelector('.words');
     if(!box||pg.classList.contains('done'))return ()=>{};
     const txt=el('div',{className:'txt'},...box.children),ws=[]; // a page can hold a title and more than one sentence
@@ -211,7 +211,8 @@ const wordByWord=pages=>{
     box.classList.add('steps');box.append(back,txt,fwd); // right to left: back sits on the right, forward on the left
     let at=0;
     const mark=i=>{at=i;ws.forEach((w,k)=>w.classList.toggle('on',k===i));back.disabled=at<=0;fwd.disabled=at>=ws.length-1;};
-    back.onclick=()=>mark(at-1);fwd.onclick=()=>mark(at+1);ws.forEach((w,i)=>{w.onclick=()=>mark(i);});
+    const press=(name,i)=>{mark(i);log(name,book.id,n+1,{word:i+1,word_text:ws[i].textContent});};
+    back.onclick=()=>press('word_back',at-1);fwd.onclick=()=>press('word_next',at+1);ws.forEach((w,i)=>{w.onclick=()=>mark(i);});
     mark(0);return ()=>mark(0);});
   toFirstWord=i=>first[i]();centreWords();
 };

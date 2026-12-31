@@ -81,6 +81,8 @@ try{
   await step('last');await step('last');assert.deepEqual(await on(),[words[2]]);await step('first');assert.deepEqual(await on(),[words[1]]);
   for(let i=2;i<words.length;i++)await step('last');assert(await p.locator('.page:nth-child(2) .step:last-child').isDisabled());await shot(p,'5b-last-word');
   await p.click('#next');await p.waitForTimeout(500);await p.click('#prev');await p.waitForTimeout(500);assert.deepEqual(await on(),[words[0]]);ok('the arrows colour one word at a time, and a page starts from its first word');
+  const presses=psql(`select event_name||':'||page||':'||word||':'||word_text from private.events where event_name like 'word_%' order by id`).split('\n');
+  assert.deepEqual(presses.slice(0,3),['word_next:2:2:'+words[1],'word_next:2:3:'+words[2],'word_back:2:2:'+words[1]]);assert.equal(presses.length,words.length+1);ok('every arrow press is logged with its page and word');
   // progress follows the account to another phone
   let p2=await open();await signup(p2,'free@example.com');assert.equal(await p2.locator('a.card[href="#rain"] .read').count(),1);
   assert.match(await p2.textContent('.hero b'),/מַמְשִׁיכִים/);ok('progress follows the parent to a second phone');
