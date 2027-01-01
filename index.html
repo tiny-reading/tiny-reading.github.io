@@ -149,6 +149,46 @@ dialog.sheet::backdrop{background:rgba(43,27,74,.55)}
 .step:disabled{opacity:.35;cursor:default}
 .step:focus-visible{outline:4px solid #FFB703;outline-offset:2px}
 .steps .txt{padding-inline:clamp(18px,3.5vw,30px) 4px} /* more air on the right, where every line starts */
+/* squishies: the last page's button is a gift; the squishy comes out of it on a page of its own */
+.nav button.gift{width:84px;height:84px;min-height:0;margin-block:-32px 0;padding:10px;border-radius:26px;background:#FFFFFF}
+.gift svg,.box svg{width:100%;height:100%;display:block;overflow:visible}
+.prize{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(16px,4dvh,36px);padding:64px 7vw 40px;background:#E6DAFF;overflow:hidden}
+.stage{position:relative;width:min(80vw,46dvh,460px);aspect-ratio:1;display:grid;place-items:end center}
+.stage::before{content:"";position:absolute;inset:-4%;border-radius:50%;background:rgba(255,255,255,.75)}
+.toy{position:relative;z-index:1;width:88%;margin:0 0 5%;padding:0;border:0;background:none;cursor:pointer;transform-origin:50% 100%;touch-action:manipulation}
+.toy:focus-visible{outline:4px solid #FFB703;outline-offset:6px;border-radius:30px}
+.toy img{width:100%;display:block;user-select:none}
+.box{position:absolute;z-index:2;bottom:3%;width:62%;aspect-ratio:1;pointer-events:none}
+.prize .yay{text-align:center;font-size:clamp(30px,8.4vw,48px)}
+.mine{position:relative;height:100dvh;overflow-y:auto;background:#FFF6E0;padding:max(20px,env(safe-area-inset-top)) 6vw 0}
+.mine h1{margin:0 0 16px;padding-inline-start:60px;font-size:clamp(28px,7.5vw,40px);font-weight:400;line-height:1.3;color:#7A1F5C}
+.toys{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(27%,150px),1fr));gap:12px;max-width:900px;margin:0 auto;padding-bottom:130px}
+.toys button{aspect-ratio:1;border:0;border-radius:22px;padding:9%;display:grid;place-items:end center;background:#FFFFFF;box-shadow:0 4px 0 rgba(43,27,74,.12);cursor:pointer}
+.toys button:disabled{box-shadow:none;cursor:default}
+.toys button:focus-visible{outline:5px solid #0057D9}
+.toys img{width:100%;display:block;transform-origin:50% 100%}
+.toys :disabled img{filter:grayscale(1);opacity:.22}
+.toys .new{outline:5px solid #FFB703}
+.again{position:fixed;inset:auto 0 0 0;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 6vw calc(16px + env(safe-area-inset-bottom));background:#FFFFFF;border-radius:26px 26px 0 0;box-shadow:0 -4px 0 rgba(43,27,74,.1)}
+.again p{margin:0;font-size:22px;line-height:1.35}
+.again .btn{flex:none;display:grid;place-items:center;text-decoration:none}
+.top h1{flex:1}
+.toys-link svg{width:30px;height:30px}
+@media (prefers-reduced-motion:reduce){.box{display:none}}
+@media (prefers-reduced-motion:no-preference){
+.open .box{animation:gone .35s ease-in 1.25s both}
+.open .lid{transform-origin:50% 40%;animation:lid .7s ease-out .35s both}
+.open .toy{animation:out 1s ease-out .55s both}
+.prize .yay,.prize .btn{animation:show .45s ease-out 1.5s both}
+.squish{animation:squish .95s ease-out}
+.join{animation:join .7s ease-out .25s both}
+}
+@keyframes show{0%{transform:scale(0)}60%{transform:scale(1.15)}100%{transform:none}}
+@keyframes lid{0%{transform:none}30%{transform:translateY(6px)}100%{transform:translate(70px,-150px) rotate(50deg);opacity:0}}
+@keyframes out{0%{transform:translateY(0) scale(.1);opacity:0}10%{opacity:1}50%{transform:translateY(-22%) scale(.95,1.1)}72%{transform:scale(1.2,.74)}88%{transform:scale(.96,1.05)}100%{transform:none}}
+@keyframes gone{to{opacity:0;transform:scale(.7)}}
+@keyframes squish{0%{transform:none}18%,35%{transform:scale(1.2,.66)}100%{transform:none}}
+@keyframes join{0%{transform:scale(.2)}55%{transform:scale(1.18,.9)}100%{transform:none}}
 </style>
 </head>
 <body>
@@ -162,8 +202,11 @@ dialog.sheet::backdrop{background:rgba(43,27,74,.55)}
 <button id="next" type="button" aria-label="הָעַמוּד הַבָּא">הַבָּא</button>
 </nav>
 <div class="confetti" id="confetti"></div>
+<div class="prize" id="prize" hidden></div>
+<div class="mine" id="mine" hidden></div>
 <dialog class="sheet" id="sheet"></dialog>
 <template id="star"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.6l-6.3 3.6 1.5-7.1L1.8 9.2 9 8.4z"/></svg></template>
+<template id="gift"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="12" y="44" width="76" height="50" rx="7" fill="#FF006E"/><rect x="12" y="44" width="76" height="9" fill="#C4005A"/><rect x="42" y="44" width="16" height="50" fill="#FFB703"/><g class="lid"><path d="M50 27C36 2 14 8 20 20c4 8 20 9 30 7ZM50 27C64 2 86 8 80 20c-4 8-20 9-30 7Z" fill="none" stroke="#FFB703" stroke-width="8" stroke-linejoin="round"/><rect x="6" y="27" width="88" height="20" rx="6" fill="#FF3D8F"/><rect x="42" y="27" width="16" height="20" fill="#FFC93C"/></g></svg></template>
 <script src="config.js"></script>
 <script src="app.js"></script>
 </body>
