@@ -1,6 +1,6 @@
 'use strict';
 (()=>{
-const {url:URL_,key:KEY}=window.CONFIG, APP_VERSION='2027-01-01.1';
+const {url:URL_,key:KEY}=window.CONFIG, APP_VERSION='2027-01-02.1';
 const $=id=>document.getElementById(id);
 const gate=$('gate'),welcome=$('welcome'),lib=$('library'),reader=$('reader'),nav=$('nav'),dots=$('dots'),
   prev=$('prev'),next=$('next'),conf=$('confetti'),sheet=$('sheet'),prize=$('prize'),mine=$('mine');
@@ -272,7 +272,7 @@ const show=i=>{
   const st=dots.querySelector('i');if(grew&&!calm){st.classList.remove('pop');void st.offsetWidth;st.classList.add('pop');}
   prev.disabled=i===0;const last=i===pages.length-1;
   next.textContent=last?'לַסִפְרִיָה':'הַבָּא';next.setAttribute('aria-label',last?'חֲזָרָה לַסִפְרִיָה':'הָעַמוּד הַבָּא');next.classList.toggle('to-lib',last);
-  const gift=last&&!!SQUISHY[book.id];next.classList.toggle('gift',gift);if(gift){next.innerHTML=GIFT;next.setAttribute('aria-label','לִפְתֹחַ אֶת הַמַתָנָה');}
+  const gift=last&&!!SQUISHY[book.id];next.classList.toggle('gift',gift);if(gift){toy(book.id);next.innerHTML=GIFT;next.setAttribute('aria-label','לִפְתֹחַ אֶת הַמַתָנָה');}
   if(last&&grew){if(!isRead(book.id)){log('book_finish',book.id,pages.length);}celebrate();}
 };
 const go=i=>{if(i<0||i>=pages.length)return;goal=i;pages[i].scrollIntoView({inline:'start',block:'nearest'});show(i);};
