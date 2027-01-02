@@ -25,7 +25,7 @@ globalThis.fetch=async(u,o)=>{u=String(u);const J=x=>new Response(JSON.stringify
 await import(root+'/supabase/functions/checkout/index.ts');const checkout=handler;
 await import(root+'/supabase/functions/payment-webhook/index.ts');const webhook=handler;
 
-const types={'.html':'text/html','.js':'text/javascript'};
+const types={'.html':'text/html','.js':'text/javascript','.webp':'image/webp'};
 const srv=http.createServer(async(q,s)=>{
   const u=new URL(q.url,'http://localhost:8099');let b='';for await(const c of q)b+=c;
   const send=(c,o)=>{s.writeHead(c,{'content-type':'application/json'});s.end(o===undefined?'':JSON.stringify(o));};
@@ -39,7 +39,7 @@ const srv=http.createServer(async(q,s)=>{
     if(u.pathname.startsWith('/rest/v1/rpc/')){if(jwt&&!uid)return send(401,{});return send(200,call(uid?'authenticated':'anon',uid,u.pathname.slice(13),JSON.parse(b)));}
     if(u.pathname==='/functions/v1/checkout'){const r=await checkout(new Request('http://x/',{method:'POST',headers:{Authorization:q.headers.authorization||''}}));return send(r.status,await r.json());}
     if(u.pathname==='/config.js'){s.writeHead(200,{'content-type':'text/javascript'});return s.end("window.CONFIG={url:'http://localhost:8099',key:'k'}");}
-    const f=path.join(root,u.pathname==='/'?'index.html':path.basename(u.pathname));s.writeHead(200,{'content-type':types[path.extname(f)]||'text/plain'});s.end(fs.readFileSync(f));
+    const f=path.join(root,u.pathname==='/'?'index.html':u.pathname);s.writeHead(200,{'content-type':types[path.extname(f)]||'text/plain'});s.end(fs.readFileSync(f));
   }catch(e){console.error(String(e.stderr||e));send(500,{});}
 }).listen(8099);
 
@@ -64,13 +64,16 @@ try{
   const freeId=Object.values(users)[0];
   assert.equal(call('authenticated',freeId,'get_book',{p_id:'brain'}),null);assert(call('authenticated',freeId,'get_book',{p_id:'seed'}));ok('free: 3 books open, the server refuses a paid book');
   await p.click('a.card[href="#rain"]');await p.waitForSelector('.page');for(let i=0;i<8;i++){await p.click('#next');await p.waitForTimeout(450);}
-  await shot(p,'4-last-page');await p.click('#next');await p.waitForSelector('#library:not([hidden])');
+  await shot(p,'4-last-page');await p.click('#next');await p.waitForSelector('#prize .toy');
+  assert((await p.textContent('#prize .yay')).includes('עָנָן'));await p.waitForTimeout(2100);await shot(p,'4b-gift');await p.click('#prize .btn');await p.waitForSelector('#mine .toys');
+  assert.equal(await p.locator('.toys button').count(),3);assert.equal(await p.locator('.toys button:enabled').count(),1);assert.equal(await p.locator('.toys img').evaluateAll(a=>a.every(i=>i.complete&&i.naturalWidth>0)),true);
+  ok('the gift opens a squishy, and it joins the collection');await p.click('#mine .home');await p.waitForSelector('#library:not([hidden])');
   assert.equal(await p.locator('a.card[href="#rain"] .read').count(),1);
   assert.equal(psql("select count(*) from private.events where event_name='book_finish'"),'1');ok('reading a book is recorded once and marked with a star');
-  // tapping quickly: each page counts once, and the last tap returns to the shelf
+  // tapping quickly: each page counts once, and the last tap opens the gift
   await p.goto('http://localhost:8099/#seed');await p.waitForSelector('.page');
   for(let i=0;i<9;i++){await p.click('#next');await p.waitForTimeout(120);}
-  await p.waitForSelector('#library:not([hidden])');await p.waitForTimeout(500);
+  await p.click('#prize .home');await p.waitForSelector('#library:not([hidden])');await p.waitForTimeout(500);
   assert.equal(psql("select string_agg(page::text, ',' order by page, id) from private.events where event_name='page_view' and book_id='seed'"),'1,2,3,4,5,6,7,8,9');
   assert.equal(psql("select count(*) from private.events where page=0"),'0');ok('quick tapping records each page once');
   await p.click('a.card[href="#moon"]');await p.waitForSelector('.page img');await p.click('#next');await p.waitForTimeout(500);await shot(p,'5-moon');

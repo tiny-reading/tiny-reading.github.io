@@ -1,9 +1,9 @@
 'use strict';
 (()=>{
-const {url:URL_,key:KEY}=window.CONFIG, APP_VERSION='2026-12-31.1';
+const {url:URL_,key:KEY}=window.CONFIG, APP_VERSION='2027-01-02.1';
 const $=id=>document.getElementById(id);
 const gate=$('gate'),welcome=$('welcome'),lib=$('library'),reader=$('reader'),nav=$('nav'),dots=$('dots'),
-  prev=$('prev'),next=$('next'),conf=$('confetti'),sheet=$('sheet');
+  prev=$('prev'),next=$('next'),conf=$('confetti'),sheet=$('sheet'),prize=$('prize'),mine=$('mine');
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},
   set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
@@ -131,7 +131,8 @@ const showShelf=()=>{
   const cont=shelf.books.find(started),pick=cont||shelf.books.find(b=>!isRead(b.id));
   const acct=el('button',{className:'acct',type:'button',innerHTML:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.5" fill="currentColor"/><path d="M3.5 21a8.5 7 0 0 1 17 0z" fill="currentColor"/></svg>',onclick:showAccount});
   acct.setAttribute('aria-label','החשבון של ההורה');
-  lib.replaceChildren(el('div',{className:'top'},el('h1',{textContent:'קְרִיאָה בַּקְטַנָה'}),acct));
+  const toys=el('a',{className:'acct toys-link',href:'#'+MINE,innerHTML:GIFT});toys.setAttribute('aria-label','הָאֹסֶף שֶׁלִי');
+  lib.replaceChildren(el('div',{className:'top'},el('h1',{textContent:'קְרִיאָה בַּקְטַנָה'}),toys,acct));
   if(pick){const h=el('a',{className:'hero',href:'#'+pick.id});h.style.setProperty('--bg',pick.bg);
     h.append(el('div',{className:'hero-cover',innerHTML:pick.cover}),el('div',{className:'hero-t'},el('b',{textContent:cont?'מַמְשִׁיכִים?':'סֵפֶר חָדָשׁ'}),el('h2',{textContent:pick.title}),el('p',{textContent:pick.pages+' עַמוּדִים'})));
     lib.append(h);}
@@ -149,6 +150,40 @@ const showShelf=()=>{
     lib.append(el('section',{className:'row'},title,strip));
   }
   gate.hidden=true;welcome.hidden=true;welcome.replaceChildren();lib.hidden=false;lib.scrollTop=0; // a hidden copy of a cover would break its clip-path
+};
+
+/* ---- squishies: one for every finished book ---- */
+// The name completes "I got a squishy ...". A book that is not listed here has no squishy and ends with the plain library button.
+const SQUISHY={seed:'זֶרַע',butterfly:'פַּרְפַּר',airplane:'מָטוֹס',bread:'לֶחֶם',bike:'אוֹפַנַיִם',volcano:'הַר גַעַשׁ',rainbow:'קֶשֶׁת',ants:'נְמָלָה',
+  seasons:'עֵץ',brain:'מֹחַ',penguins:'פִּינְגְוִין',shadow:'כֶּלֶב',rain:'עָנָן',sea:'תְמָנוּן',space:'שַׁבְּתַאי',teeth:'שֵׁן',turtles:'צָב',magnet:'מַגְנֵט',
+  dinosaurs:'דִינוֹזָאוּר',bees:'דְבוֹרָה',lightning:'בָּרָק',change:'עַכְבָּר',trees:'קוֹף',moon:'יָרֵחַ',body:'לֵב'};
+const MINE='my-squishies',GIFT=$('gift').innerHTML,HOME='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 L12 3 L21 11 V21 H14 V15 H10 V21 H3 Z" fill="#2B1B4A" stroke="#2B1B4A" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+const toy=id=>el('img',{src:`squishies/${id}.webp`,alt:'',draggable:false});
+const homeLink=()=>{const a=el('a',{className:'home',href:'#',innerHTML:HOME});a.setAttribute('aria-label','לַסִפְרִיָה');return a;};
+const replay=(n,c)=>{n.classList.remove(c);void n.offsetWidth;n.classList.add(c);};
+let newest=null;
+const closeSquishies=()=>{prize.hidden=mine.hidden=true;prize.replaceChildren();mine.replaceChildren();};
+const openGift=()=>{
+  const id=book.id,t=el('button',{type:'button',className:'toy'},toy(id)),box=el('div',{className:'box',innerHTML:GIFT});
+  t.setAttribute('aria-label','סְקְוִישִׁי '+SQUISHY[id]+', לוֹחֲצִים וּמוֹעֲכִים');
+  const stage=el('div',{className:'stage open'},t,box);
+  t.onclick=()=>{stage.classList.remove('open');box.remove();replay(t,'squish');};
+  prize.replaceChildren(homeLink(),stage,el('p',{className:'yay',textContent:`קִבַּלְתִי סְקְוִישִׁי ${SQUISHY[id]}!`}),
+    el('button',{type:'button',className:'btn',textContent:'לָאֹסֶף שֶׁלִי',onclick:()=>{newest=id;location.hash=MINE;}}));
+  conf.innerHTML='';nav.hidden=true;prize.hidden=false;t.focus({preventScroll:true});
+};
+const showMine=()=>{
+  const grid=el('div',{className:'toys'}),bar=el('div',{className:'again',hidden:true});let fresh=null;
+  for(const b of shelf.books.filter(b=>SQUISHY[b.id])){
+    const got=isRead(b.id),c=el('button',{type:'button',disabled:!got},toy(b.id));
+    c.setAttribute('aria-label',got?'סְקְוִישִׁי '+SQUISHY[b.id]:'עוֹד לֹא קָרָאתִי: '+b.title);
+    c.onclick=()=>{replay(c.firstChild,'squish');bar.replaceChildren(el('p',{textContent:b.title}),el('a',{className:'btn',href:'#'+b.id,textContent:'לִקְרֹא שׁוּב'}));bar.hidden=false;};
+    if(b.id===newest){c.classList.add('new');fresh=c;}
+    grid.append(c);}
+  newest=null;
+  mine.replaceChildren(homeLink(),el('h1',{textContent:'הָאֹסֶף שֶׁלִי'}),grid,bar);
+  gate.hidden=true;welcome.hidden=true;lib.hidden=true;mine.hidden=false;mine.scrollTop=0;
+  if(fresh){fresh.scrollIntoView({block:'center'});fresh.firstChild.classList.add('join');}
 };
 
 /* ---- parent screens ---- */
@@ -237,6 +272,7 @@ const show=i=>{
   const st=dots.querySelector('i');if(grew&&!calm){st.classList.remove('pop');void st.offsetWidth;st.classList.add('pop');}
   prev.disabled=i===0;const last=i===pages.length-1;
   next.textContent=last?'לַסִפְרִיָה':'הַבָּא';next.setAttribute('aria-label',last?'חֲזָרָה לַסִפְרִיָה':'הָעַמוּד הַבָּא');next.classList.toggle('to-lib',last);
+  const gift=last&&!!SQUISHY[book.id];next.classList.toggle('gift',gift);if(gift){toy(book.id);next.innerHTML=GIFT;next.setAttribute('aria-label','לִפְתֹחַ אֶת הַמַתָנָה');}
   if(last&&grew){if(!isRead(book.id)){log('book_finish',book.id,pages.length);}celebrate();}
 };
 const go=i=>{if(i<0||i>=pages.length)return;goal=i;pages[i].scrollIntoView({inline:'start',block:'nearest'});show(i);};
@@ -251,7 +287,8 @@ const celebrate=()=>{
 const route=async()=>{
   if(!shelf||!shelf.user)return;
   const id=location.hash.slice(1),b=shelf.books.find(x=>x.id===id);
-  if(io)io.disconnect();conf.innerHTML='';reader.replaceChildren();nav.hidden=true;book=null;
+  if(io)io.disconnect();conf.innerHTML='';reader.replaceChildren();nav.hidden=true;book=null;closeSquishies();
+  if(id===MINE){showMine();return;}
   if(!b){showShelf();return;}
   let html;try{html=await load(id);}catch(e){message('אֵין חִבּוּר','לא הצלחנו לפתוח את הספר. בדקו שיש אינטרנט ונסו שוב.',true);return;}
   if(location.hash.slice(1)!==id)return;
@@ -265,8 +302,8 @@ const route=async()=>{
   pages.forEach(p=>io.observe(p));
 };
 prev.onclick=()=>go(cur-1);
-next.onclick=()=>{if(cur===pages.length-1)location.hash='';else go(cur+1);};
-document.addEventListener('keydown',e=>{if(!book)return;if(e.key==='ArrowLeft')go(cur+1);if(e.key==='ArrowRight')go(cur-1);});
+next.onclick=()=>{if(cur===pages.length-1){if(SQUISHY[book.id])openGift();else location.hash='';}else go(cur+1);};
+document.addEventListener('keydown',e=>{if(!book||!prize.hidden)return;if(e.key==='ArrowLeft')go(cur+1);if(e.key==='ArrowRight')go(cur-1);});
 window.addEventListener('hashchange',route);
 
 /* ---- start ---- */
